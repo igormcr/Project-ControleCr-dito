@@ -10,7 +10,7 @@ primary_region = "iad"
 
 [env]
   PORT = "8000"
-  DATABASE_URL = "postgres://postgres:CVNAigPJKTEnx1k@upg-summer-snowflake-634.flycast:5432"
+  DATABASE_URL = "postgres://postgres:CVNAigPJKTEnx1k@upg-summer-snowflake-634.flycast:5432/postgres"
   USE_GUNICORN = "False"
 
 [http_service]
