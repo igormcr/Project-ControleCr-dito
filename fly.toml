@@ -1,7 +1,9 @@
-[app]
-name = "upg-summer-snowflake-634"
-region = "iad"
-[/app]
+app = "project-controlecr-dito"
+primary_region = "iad"
+
+[build]
+  [build.args]
+    INSTALL_GUNICORN = "False"
 
 [deploy]
   release_command = "python manage.py migrate --noinput"
@@ -10,10 +12,6 @@ region = "iad"
   PORT = "8000"
   DATABASE_URL = "postgres://postgres:CVNAigPJKTEnx1k@upg-summer-snowflake-634.flycast:5432"
   USE_GUNICORN = "False"
-
-[build]
-  [build.args]
-    INSTALL_GUNICORN = "False"
 
 [http_service]
   internal_port = 8000
@@ -27,4 +25,3 @@ region = "iad"
   memory = "1gb"
   cpu_kind = "shared"
   cpus = 1
-  volumes = ["postgres_data"]
