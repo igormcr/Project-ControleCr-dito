@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load brl %}
+
+{% block title %}{{ purchase.description }} — Gastos Cartão{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+  <div>
+    <p class="gc-page-kicker mb-1">Detalhes da compra</p>
+    <h1 class="h3 mb-1">{{ purchase.description }}</h1>
+    <p class="text-body-secondary mb-0">{{ purchase.card.name }}{% if purchase.card.last4 %} · •••• {{ purchase.card.last4 }}{% endif %}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'cards:purchase_update' purchase.pk %}" class="btn btn-primary">Editar</a>
+    <a href="{% url 'cards:purchase_delete' purchase.pk %}" class="btn btn-outline-danger">Excluir</a>
+    <a href="{% url 'cards:purchase_list' %}" class="btn btn-outline-secondary">Voltar</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body p-4">
+        <h2 class="h6 mb-3">Resumo</h2>
+        <dl class="row mb-0 gy-2">
+          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">Cartão</dt>
+          <dd class="col-7 col-sm-8 col-lg-7 mb-0 fw-medium">{{ purchase.card.name }}</dd>
+
+          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">Bandeira</dt>
+          <dd class="col-7 col-sm-8 col-lg-7 mb-0">{{ purchase.card.get_brand_display }}</dd>
+
+          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">Categoria</dt>
+          <dd class="col-7 col-sm-8 col-lg-7 mb-0">
+            {% if purchase.category %}{{ purchase.get_category_display }}{% else %}Sem categoria{% endif %}
+          </dd>
+
+          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">Valor total</dt>
+          <dd class="col-7 col-sm-8 col-lg-7 mb-0 fw-semibold">{{ purchase.total_amount|brl }}</dd>
+
+          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">Parcelas</dt>
+          <dd class="col-7 col-sm-8 col-lg-7 mb-0">{{ purchase.installments }}x</dd>
+
+          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">1ª parcela</dt>
+          <dd class="col-7 col-sm-8 col-lg-7 mb-0">{{ purchase.first_installment_month_label|capfirst }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="h6 mb-0">Cronograma de parcelas</h2>
+          <span class="badge gc-badge-soft">{{ purchase.installments }}x</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table gc-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Parcela</th>
+                <th scope="col">Mês</th>
+                <th scope="col" class="text-end">Valor</th>
+                <th scope="col" class="text-end">Observação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for installment in schedule %}
+                <tr{% if installment.is_last %} class="gc-schedule-last"{% endif %}>
+                  <td class="fw-medium">{{ installment.number }}/{{ purchase.installments }}</td>
+                  <td>{{ installment.month_label|capfirst }}</td>
+                  <td class="text-end fw-semibold text-nowrap">{{ installment.amount|brl }}</td>
+                  <td class="text-end">
+                    {% if installment.is_last %}
+                      <span class="badge text-bg-warning-subtle text-warning-emphasis border border-warning-subtle">Última parcela</span>
+                    {% else %}
+                      <span class="text-body-secondary small">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr class="border-top">
+                <th scope="row" colspan="2">Total</th>
+                <th class="text-end text-nowrap">{{ schedule_total|brl }}</th>
+                <th></th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <p class="small text-body-secondary mb-0 mt-3">
+          A soma das parcelas é sempre igual ao valor total da compra; a diferença de centavos fica na última parcela.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

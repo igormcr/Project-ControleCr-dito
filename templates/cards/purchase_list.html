@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load brl %}
+
+{% block title %}Compras — Gastos Cartão{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <p class="gc-page-kicker mb-1">Compras</p>
+    <h1 class="h3 mb-0">Minhas compras</h1>
+    <p class="text-body-secondary mb-0 mt-1">Acompanhe o que você comprou e quanto cada compra pesa em cada mês.</p>
+  </div>
+  <a href="{% url 'cards:purchase_create' %}" class="btn btn-primary text-nowrap">+ Nova compra</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body p-4">
+    <form method="get" action="{% url 'cards:purchase_list' %}" class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="filter-card" class="form-label small fw-medium mb-1">Cartão</label>
+        <select name="card" id="filter-card" class="form-select">
+          <option value="">Todos os cartões</option>
+          {% for card in cards %}
+            <option value="{{ card.pk }}"{% if selected_card_id == card.pk %} selected{% endif %}>{{ card }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-sm-6 col-md-3">
+        <label for="filter-month" class="form-label small fw-medium mb-1">Mês com parcela</label>
+        <input type="month" name="month" id="filter-month" value="{{ selected_month_value }}" class="form-control">
+      </div>
+      <div class="col-12 col-sm-6 col-md-3">
+        <label for="filter-category" class="form-label small fw-medium mb-1">Categoria</label>
+        <select name="category" id="filter-category" class="form-select">
+          <option value="">Todas as categorias</option>
+          {% for value, label in categories %}
+            <option value="{{ value }}"{% if selected_category == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+        {% if has_filters %}
+          <a href="{% url 'cards:purchase_list' %}" class="btn btn-outline-secondary" title="Limpar filtros" aria-label="Limpar filtros">&times;</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if invalid_month %}
+  <div class="alert alert-warning border-0 shadow-sm" role="alert">
+    O mês informado no filtro é inválido e foi ignorado.
+  </div>
+{% endif %}
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-2">
+  <p class="text-body-secondary small mb-0">
+    {{ purchases|length }} compra{{ purchases|length|pluralize }} encontrada{{ purchases|length|pluralize }}
+    {% if selected_month_label %}· competência de {{ selected_month_label }}{% endif %}
+  </p>
+  <p class="mb-0 small">
+    <span class="text-body-secondary">{{ total_label }}:</span>
+    <strong class="fs-6 ms-1">{{ total|brl }}</strong>
+  </p>
+</div>
+
+<div class="card border-0 shadow-sm">
+  {% if purchases %}
+    <div class="table-responsive">
+      <table class="table gc-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col" class="ps-4">Descrição</th>
+            <th scope="col">Cartão</th>
+            <th scope="col">1ª parcela</th>
+            <th scope="col" class="text-end">Parcelas</th>
+            {% if selected_month_value %}
+              <th scope="col" class="text-end">Parcela no mês</th>
+            {% endif %}
+            <th scope="col" class="text-end">Valor total</th>
+            <th scope="col" class="text-end pe-4">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for purchase in purchases %}
+            <tr>
+              <td class="ps-4">
+                <div class="fw-semibold">{{ purchase.description }}</div>
+                {% if purchase.category %}
+                  <span class="badge text-bg-light border fw-normal">{{ purchase.get_category_display }}</span>
+                {% else %}
+                  <span class="badge text-bg-light border fw-normal text-body-secondary">Sem categoria</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="fw-medium">{{ purchase.card.name }}</span>
+                {% if purchase.card.last4 %}<div class="small text-body-secondary">•••• {{ purchase.card.last4 }}</div>{% endif %}
+              </td>
+              <td class="text-nowrap">{{ purchase.first_installment_date|date:"m/Y" }}</td>
+              <td class="text-end text-nowrap">{{ purchase.installments }}x</td>
+              {% if selected_month_value %}
+                <td class="text-end text-nowrap">
+                  <div class="fw-semibold">{{ purchase.installment_amount|brl }}</div>
+                  <div class="small text-body-secondary">parcela {{ purchase.installment_number }}/{{ purchase.installments }}</div>
+                </td>
+              {% endif %}
+              <td class="text-end text-nowrap">{{ purchase.total_amount|brl }}</td>
+              <td class="text-end pe-4">
+                <div class="d-inline-flex gap-1 flex-nowrap">
+                  <a href="{% url 'cards:purchase_detail' purchase.pk %}" class="btn btn-sm btn-outline-primary">Detalhes</a>
+                  <a href="{% url 'cards:purchase_update' purchase.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                  <a href="{% url 'cards:purchase_delete' purchase.pk %}" class="btn btn-sm btn-outline-danger">Excluir</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="gc-empty">
+      {% if has_filters %}
+        <h2 class="h5 mb-2">Nenhuma compra encontrada</h2>
+        <p class="text-body-secondary mb-3">Nenhuma compra atende aos filtros selecionados.</p>
+        <a href="{% url 'cards:purchase_list' %}" class="btn btn-outline-secondary">Limpar filtros</a>
+      {% else %}
+        <div class="gc-icon-circle mb-3" aria-hidden="true">GC</div>
+        <h2 class="h5 mb-2">Nenhuma compra cadastrada</h2>
+        <p class="text-body-secondary mb-3">Registre sua primeira compra para acompanhar as parcelas mês a mês.</p>
+        <a href="{% url 'cards:purchase_create' %}" class="btn btn-primary">Cadastrar compra</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

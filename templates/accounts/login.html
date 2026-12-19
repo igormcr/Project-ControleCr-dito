@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar — Gastos Cartão{% endblock %}
+
+{% block content %}
+<div class="gc-auth-wrap">
+  <div class="card gc-auth-card border-0 shadow-sm">
+    <div class="card-body p-4 p-md-5">
+      <p class="gc-page-kicker mb-1">Acesso</p>
+      <h1 class="h4 mb-2">Entrar na sua conta</h1>
+      <p class="text-body-secondary mb-4">Acesse para gerenciar seus cartões, compras e parcelas.</p>
+
+      <form method="post" action="{% url 'core:login' %}" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% include "includes/_form_fields.html" %}
+        <button type="submit" class="btn btn-primary w-100 mt-1">Entrar</button>
+      </form>
+
+      <p class="text-center small text-body-secondary mt-4 mb-0">
+        Ainda não tem conta? <a href="{% url 'core:signup' %}" class="fw-medium">Cadastre-se</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

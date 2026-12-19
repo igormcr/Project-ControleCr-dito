@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load brl %}
+
+{% block title %}Excluir compra — Gastos Cartão{% endblock %}
+
+{% block content %}
+<div class="gc-form-card">
+  <div class="mb-4">
+    <p class="gc-page-kicker mb-1">Compras</p>
+    <h1 class="h3 mb-0">Excluir compra</h1>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <p class="mb-3">Tem certeza de que deseja excluir a compra <strong>{{ purchase.description }}</strong>?</p>
+
+      <dl class="row mb-0 gy-2">
+        <dt class="col-5 col-sm-4 text-body-secondary fw-normal small">Cartão</dt>
+        <dd class="col-7 col-sm-8 mb-0">{{ purchase.card.name }}</dd>
+
+        <dt class="col-5 col-sm-4 text-body-secondary fw-normal small">Valor total</dt>
+        <dd class="col-7 col-sm-8 mb-0 fw-semibold">{{ purchase.total_amount|brl }}</dd>
+
+        <dt class="col-5 col-sm-4 text-body-secondary fw-normal small">Parcelas</dt>
+        <dd class="col-7 col-sm-8 mb-0">{{ purchase.installments }}x · 1ª em {{ purchase.first_installment_date|date:"m/Y" }}</dd>
+      </dl>
+
+      <div class="alert alert-danger mt-4 mb-0" role="alert">
+        Todas as parcelas dessa compra deixarão de aparecer no dashboard e no relatório. Esta ação não poderá ser desfeita.
+      </div>
+
+      <form method="post" class="d-flex flex-wrap gap-2 mt-4">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Excluir compra</button>
+        <a href="{% url 'cards:purchase_detail' purchase.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

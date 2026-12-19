@@ -1,0 +1,3 @@
+# Opção A de deploy (produção): PostgreSQL + servidor WSGI gunicorn.
+-r requirements-postgres.txt
+gunicorn>=23.0,<24.0

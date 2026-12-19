@@ -1,0 +1,11 @@
+# Desenvolvimento/testes com SQLite — apenas as bibliotecas permitidas.
+Django>=5.2,<6.0
+django-environ>=0.12,<0.13
+whitenoise>=6.9,<7.0
+pytest>=8.3,<10.0
+pytest-django>=4.9,<5.0
+
+# Para PostgreSQL e/ou produção, use um dos arquivos abaixo (o driver psycopg
+# é obrigatório para conectar ao PostgreSQL; o gunicorn, para produção real):
+#   requirements-postgres.txt    -> base + psycopg (Postgres; Opção B com runserver)
+#   requirements-production.txt  -> base + psycopg + gunicorn (Opção A)

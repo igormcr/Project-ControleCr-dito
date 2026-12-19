@@ -1,0 +1,5 @@
+# Opção B com PostgreSQL (ou qualquer deploy que use Postgres):
+# mesmas dependências + driver oficial do PostgreSQL.
+# O gunicorn NÃO é instalado aqui.
+-r requirements.txt
+psycopg[binary]>=3.2,<4.0

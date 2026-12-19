@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir cartão — Gastos Cartão{% endblock %}
+
+{% block content %}
+<div class="gc-form-card">
+  <div class="mb-4">
+    <p class="gc-page-kicker mb-1">Cartões</p>
+    <h1 class="h3 mb-0">Excluir cartão</h1>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <p class="mb-3">Tem certeza de que deseja excluir o cartão <strong>{{ card.name }}</strong>{% if card.last4 %} (•••• {{ card.last4 }}){% endif %}?</p>
+
+      {% with purchase_count=card.purchases.count %}
+        {% if purchase_count %}
+          <div class="alert alert-danger" role="alert">
+            Este cartão possui {{ purchase_count }} compra{{ purchase_count|pluralize }} vinculada{{ purchase_count|pluralize }}.
+            Ao excluí-lo, {{ purchase_count|pluralize:"essa compra também será apagada,essas compras também serão apagadas" }}.
+          </div>
+        {% else %}
+          <div class="alert alert-warning" role="alert">
+            Este cartão não possui compras vinculadas. A exclusão não poderá ser desfeita.
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" class="d-flex flex-wrap gap-2 mt-4">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Excluir cartão</button>
+        <a href="{% url 'cards:card_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
