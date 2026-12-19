@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
 
+# Run an explicit command (e.g. Fly release_command) instead of the web server
+if [ "$#" -gt 0 ]; then
+  exec "$@"
+fi
+
 # Apply migrations (run only once on startup)
 python manage.py migrate --noinput
 
