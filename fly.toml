@@ -5,9 +5,6 @@ primary_region = "iad"
   [build.args]
     INSTALL_GUNICORN = "False"
 
-[deploy]
-  release_command = "python manage.py migrate --noinput"
-
 [env]
   PORT = "8000"
   DATABASE_URL = "postgres://postgres:CVNAigPJKTEnx1k@upg-summer-snowflake-634.flycast:5432/postgres"
