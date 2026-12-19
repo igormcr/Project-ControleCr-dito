@@ -4,22 +4,32 @@
 
 {% block content %}
 <div class="gc-form-card">
-  <div class="mb-4">
-    <p class="gc-page-kicker mb-1">Cartões</p>
-    <h1 class="h3 mb-0">{% if object %}Editar cartão{% else %}Novo cartão{% endif %}</h1>
-    <p class="text-body-secondary mb-0 mt-1">
-      {% if object %}Atualize os dados do cartão.{% else %}Informe os dados do cartão de crédito que você quer controlar.{% endif %}
-    </p>
+  <a class="gc-back" href="{% url 'cards:card_list' %}">
+    <svg class="gc-ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg>Meus cartões
+  </a>
+
+  <div class="gc-page-head">
+    <div>
+      <p class="gc-kicker">Cartões</p>
+      <h1 class="gc-page-title">{% if object %}Editar cartão{% else %}Novo cartão{% endif %}</h1>
+      <p class="gc-page-sub mb-0">
+        {% if object %}Atualize os dados do cartão.{% else %}Informe os dados do cartão de crédito que você quer controlar.{% endif %}
+      </p>
+    </div>
   </div>
 
-  <div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
+  <div class="gc-panel">
+    <div class="gc-panel-body">
       <form method="post" novalidate>
         {% csrf_token %}
         {% include "includes/_form_fields.html" %}
-        <div class="d-flex flex-wrap gap-2 mt-4">
-          <button type="submit" class="btn btn-primary">{% if object %}Salvar alterações{% else %}Cadastrar cartão{% endif %}</button>
-          <a href="{% url 'cards:card_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+
+        <div class="gc-form-actions">
+          <button type="submit" class="btn btn-gc-primary">
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-check"></use></svg>
+            {% if object %}Salvar alterações{% else %}Cadastrar cartão{% endif %}
+          </button>
+          <a href="{% url 'cards:card_list' %}" class="btn btn-gc-soft">Cancelar</a>
         </div>
       </form>
     </div>

@@ -1,25 +1,32 @@
 {% if form.non_field_errors %}
-  <div class="alert alert-danger py-2" role="alert">
-    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+  <div class="gc-toast gc-toast--danger" role="alert">
+    <svg class="gc-ico gc-toast-icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+    <div class="gc-toast-body">
+      {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
   </div>
 {% endif %}
 
 {% for field in form %}
   {% if field.widget_type == "checkbox" %}
-    <div class="form-check mb-3">
-      {{ field }}
-      <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-      {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    <div class="gc-field gc-field--switch">
+      <div class="gc-switch-row">
+        <label class="gc-switch-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="form-check form-switch gc-switch">
+          {{ field }}
+        </div>
+      </div>
+      {% if field.help_text %}<div class="gc-help">{{ field.help_text }}</div>{% endif %}
+      {% for error in field.errors %}<div class="gc-error">{{ error }}</div>{% endfor %}
     </div>
   {% else %}
-    <div class="mb-3">
-      <label class="form-label fw-medium" for="{{ field.id_for_label }}">
-        {{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}
+    <div class="gc-field">
+      <label class="gc-label" for="{{ field.id_for_label }}">
+        {{ field.label }}{% if field.field.required %}<span class="gc-req" aria-hidden="true">*</span>{% endif %}
       </label>
       {{ field }}
-      {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
-      {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      {% if field.help_text %}<div class="gc-help">{{ field.help_text|safe }}</div>{% endif %}
+      {% for error in field.errors %}<div class="gc-error">{{ error }}</div>{% endfor %}
     </div>
   {% endif %}
 {% endfor %}

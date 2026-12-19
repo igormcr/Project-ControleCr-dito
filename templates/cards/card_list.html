@@ -4,68 +4,72 @@
 {% block title %}Meus cartões — Gastos Cartão{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+<div class="gc-page-head">
   <div>
-    <p class="gc-page-kicker mb-1">Cartões</p>
-    <h1 class="h3 mb-0">Meus cartões</h1>
-    <p class="text-body-secondary mb-0 mt-1">Cadastre seus cartões de crédito para lançar compras e acompanhar as faturas.</p>
+    <p class="gc-kicker">Cartões</p>
+    <h1 class="gc-page-title">Meus cartões</h1>
+    <p class="gc-page-sub">Cadastre seus cartões de crédito para lançar compras e acompanhar as faturas.</p>
   </div>
-  <a href="{% url 'cards:card_create' %}" class="btn btn-primary text-nowrap">+ Novo cartão</a>
+  <div class="gc-head-actions">
+    <a href="{% url 'cards:card_create' %}" class="btn btn-gc-primary text-nowrap">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-plus"></use></svg>Novo cartão
+    </a>
+  </div>
 </div>
 
-<div class="card border-0 shadow-sm">
-  {% if cards %}
-    <div class="table-responsive">
-      <table class="table gc-table align-middle mb-0">
-        <thead>
-          <tr>
-            <th scope="col" class="ps-4">Cartão</th>
-            <th scope="col">Limite</th>
-            <th scope="col">Fechamento</th>
-            <th scope="col">Vencimento</th>
-            <th scope="col">Status</th>
-            <th scope="col" class="text-end pe-4">Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for card in cards %}
-            <tr>
-              <td class="ps-4">
-                <div class="fw-semibold">{{ card.name }}</div>
-                <div class="small text-body-secondary">
-                  {{ card.get_brand_display }}{% if card.last4 %} · •••• {{ card.last4 }}{% endif %}
-                </div>
-              </td>
-              <td class="text-nowrap">
-                {% if card.credit_limit %}{{ card.credit_limit|brl }}{% else %}<span class="text-body-secondary">Não informado</span>{% endif %}
-              </td>
-              <td class="text-nowrap">Dia {{ card.closing_day }}</td>
-              <td class="text-nowrap">Dia {{ card.due_day }}</td>
-              <td>
-                {% if card.is_active %}
-                  <span class="badge text-bg-success-subtle text-success-emphasis border border-success-subtle">Ativo</span>
-                {% else %}
-                  <span class="badge text-bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">Inativo</span>
-                {% endif %}
-              </td>
-              <td class="text-end pe-4">
-                <div class="d-inline-flex gap-1 flex-nowrap">
-                  <a href="{% url 'cards:card_update' card.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
-                  <a href="{% url 'cards:card_delete' card.pk %}" class="btn btn-sm btn-outline-danger">Excluir</a>
-                </div>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <div class="gc-empty">
-      <div class="gc-icon-circle mb-3" aria-hidden="true">GC</div>
-      <h2 class="h5 mb-2">Nenhum cartão cadastrado</h2>
-      <p class="text-body-secondary mb-3">Cadastre seu primeiro cartão para começar a controlar seus gastos.</p>
-      <a href="{% url 'cards:card_create' %}" class="btn btn-primary">Cadastrar cartão</a>
-    </div>
-  {% endif %}
-</div>
+{% if cards %}
+  <div class="gc-cards-grid">
+    {% for card in cards %}
+      <article class="gc-creditcard gc-creditcard--{{ card.brand }}{% if not card.is_active %} is-inactive{% endif %}">
+        <div class="gc-cc-top">
+          <span class="gc-cc-brand">
+            <svg class="gc-ico" aria-hidden="true" style="width:15px;height:15px;"><use href="#i-card"></use></svg>
+            {{ card.get_brand_display }}
+          </span>
+          <span class="gc-cc-status">{% if card.is_active %}Ativo{% else %}Inativo{% endif %}</span>
+        </div>
+
+        <div class="gc-cc-chip" aria-hidden="true"></div>
+
+        <h2 class="gc-cc-name">{{ card.name }}</h2>
+        <div class="gc-cc-number" aria-label="Últimos dígitos">
+          {% if card.last4 %}•••• •••• •••• {{ card.last4 }}{% else %}•••• •••• •••• ••••{% endif %}
+        </div>
+
+        <div class="gc-cc-meta">
+          <div>
+            <small>Limite</small>
+            <strong>{% if card.credit_limit %}{{ card.credit_limit|brl }}{% else %}Não informado{% endif %}</strong>
+          </div>
+          <div>
+            <small>Fecha</small>
+            <strong>Dia {{ card.closing_day }}</strong>
+          </div>
+          <div>
+            <small>Vence</small>
+            <strong>Dia {{ card.due_day }}</strong>
+          </div>
+        </div>
+
+        <div class="gc-cc-actions">
+          <a href="{% url 'cards:card_update' card.pk %}" class="gc-cc-btn">
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-pencil"></use></svg>Editar
+          </a>
+          <a href="{% url 'cards:card_delete' card.pk %}" class="gc-cc-btn gc-cc-btn--danger">
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-trash"></use></svg>Excluir
+          </a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="gc-panel gc-empty">
+    <div class="gc-empty-icon" aria-hidden="true"><svg class="gc-ico"><use href="#i-card"></use></svg></div>
+    <h2 class="gc-empty-title">Nenhum cartão cadastrado</h2>
+    <p class="gc-empty-text">Cadastre seu primeiro cartão para começar a controlar seus gastos.</p>
+    <a href="{% url 'cards:card_create' %}" class="btn btn-gc-primary">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-plus"></use></svg>Cadastrar cartão
+    </a>
+  </div>
+{% endif %}
 {% endblock %}

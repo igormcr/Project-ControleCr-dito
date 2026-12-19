@@ -4,39 +4,54 @@
 
 {% block content %}
 <div class="gc-form-card">
-  <div class="mb-4">
-    <p class="gc-page-kicker mb-1">Compras</p>
-    <h1 class="h3 mb-0">{% if object %}Editar compra{% else %}Nova compra{% endif %}</h1>
-    <p class="text-body-secondary mb-0 mt-1">
-      {% if object %}Atualize os dados da compra; o cronograma de parcelas será recalculado.{% else %}Registre uma compra e informe em quantas parcelas ela foi dividida.{% endif %}
-    </p>
+  <a class="gc-back" href="{% if object %}{% url 'cards:purchase_detail' object.pk %}{% else %}{% url 'cards:purchase_list' %}{% endif %}">
+    <svg class="gc-ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg>{% if object %}Voltar para detalhes{% else %}Compras{% endif %}
+  </a>
+
+  <div class="gc-page-head">
+    <div>
+      <p class="gc-kicker">Compras</p>
+      <h1 class="gc-page-title">{% if object %}Editar compra{% else %}Nova compra{% endif %}</h1>
+      <p class="gc-page-sub mb-0">
+        {% if object %}Atualize os dados da compra; o cronograma de parcelas será recalculado.{% else %}Registre uma compra e informe em quantas parcelas ela foi dividida.{% endif %}
+      </p>
+    </div>
   </div>
 
   {% if form.fields.card.queryset.count == 0 %}
-    <div class="alert alert-warning border-0 shadow-sm" role="alert">
-      Você não tem cartões ativos disponíveis.
-      <a href="{% url 'cards:card_create' %}" class="alert-link">Cadastre um cartão</a>
-      antes de registrar uma compra.
+    <div class="gc-notice" role="alert">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-alert"></use></svg>
+      <div>
+        Você não tem cartões ativos disponíveis.
+        <a href="{% url 'cards:card_create' %}" class="alert-link">Cadastre um cartão</a>
+        antes de registrar uma compra.
+      </div>
     </div>
   {% endif %}
 
-  <div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
+  <div class="gc-panel">
+    <div class="gc-panel-body">
       <form method="post" novalidate>
         {% csrf_token %}
         {% include "includes/_form_fields.html" %}
 
-        <div class="rounded-3 p-3 mb-4 small text-body-secondary" style="background:#eef4f6;">
-          O valor das parcelas é calculado automaticamente: valor total dividido pelo número de parcelas,
-          com a diferença de centavos ajustada na última parcela.
+        <div class="gc-form-note">
+          <svg class="gc-ico" aria-hidden="true"><use href="#i-info"></use></svg>
+          <div>
+            O valor das parcelas é calculado automaticamente: valor total dividido pelo número de parcelas,
+            com a diferença de centavos ajustada na última parcela.
+          </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
-          <button type="submit" class="btn btn-primary">{% if object %}Salvar alterações{% else %}Cadastrar compra{% endif %}</button>
+        <div class="gc-form-actions">
+          <button type="submit" class="btn btn-gc-primary">
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-check"></use></svg>
+            {% if object %}Salvar alterações{% else %}Cadastrar compra{% endif %}
+          </button>
           {% if object %}
-            <a href="{% url 'cards:purchase_detail' object.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+            <a href="{% url 'cards:purchase_detail' object.pk %}" class="btn btn-gc-soft">Cancelar</a>
           {% else %}
-            <a href="{% url 'cards:purchase_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+            <a href="{% url 'cards:purchase_list' %}" class="btn btn-gc-soft">Cancelar</a>
           {% endif %}
         </div>
       </form>

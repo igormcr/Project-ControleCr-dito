@@ -13,7 +13,7 @@ from django.views.generic import CreateView, TemplateView
 
 from apps.cards.models import Card, Purchase
 from apps.cards.services import breakdown_for_month
-from apps.core.forms import SignupForm
+from apps.core.forms import LoginForm, SignupForm
 from apps.core.utils import (
     add_months,
     due_date,
@@ -43,6 +43,7 @@ class SignupView(CreateView):
 
 class LoginView(auth_views.LoginView):
     template_name = "accounts/login.html"
+    authentication_form = LoginForm
     redirect_authenticated_user = True
 
 
@@ -146,6 +147,16 @@ class MonthlyReportView(LoginRequiredMixin, TemplateView):
                 }
             )
         year_total = sum((item["total"] for item in months), Decimal("0.00"))
+        max_month_total = max((item["total"] for item in months), default=Decimal("0.00"))
+        for item in months:
+            item["bar"] = (
+                max(1, round(item["total"] * 100 / max_month_total))
+                if max_month_total and item["total"] > 0
+                else 0
+            )
+
+        prev_year, prev_month = add_months(year, month, -1)
+        next_year, next_month = add_months(year, month, 1)
 
         context.update(
             {
@@ -157,6 +168,14 @@ class MonthlyReportView(LoginRequiredMixin, TemplateView):
                 "months": months,
                 "year_total": year_total,
                 "invalid_filter": invalid_filter,
+                "prev_value": format_month(prev_year, prev_month),
+                "prev_label": month_label(prev_year, prev_month),
+                "next_value": format_month(next_year, next_month),
+                "next_label": month_label(next_year, next_month),
+                "prev_year_value": format_month(year - 1, month),
+                "next_year_value": format_month(year + 1, month),
+                "prev_year": year - 1,
+                "next_year": year + 1,
             }
         )
         return context

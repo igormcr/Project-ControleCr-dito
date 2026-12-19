@@ -4,153 +4,172 @@
 {% block title %}Relatório mensal — Gastos Cartão{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+<div class="gc-page-head">
   <div>
-    <p class="gc-page-kicker mb-1">Relatórios</p>
-    <h1 class="h3 mb-0">Relatório mensal</h1>
-    <p class="text-body-secondary mb-0 mt-1">Valores por mês de competência das parcelas.</p>
+    <p class="gc-kicker">Relatórios</p>
+    <h1 class="gc-page-title">Relatório mensal</h1>
+    <p class="gc-page-sub">Valores por mês de competência das parcelas.</p>
   </div>
-
-  <form method="get" action="{% url 'core:monthly_report' %}" class="d-flex flex-wrap align-items-end gap-2">
-    <div>
-      <label for="report-month" class="form-label small fw-medium mb-1">Mês de referência</label>
-      <input type="month" id="report-month" name="month" value="{{ selected_value }}" class="form-control" required>
-    </div>
-    <button type="submit" class="btn btn-primary">Ver relatório</button>
-    <a href="{% url 'core:monthly_report' %}" class="btn btn-outline-secondary">Mês atual</a>
-  </form>
 </div>
 
 {% if invalid_filter %}
-  <div class="alert alert-warning border-0 shadow-sm" role="alert">
-    O mês informado na URL é inválido. Exibindo o mês atual.
+  <div class="gc-notice" role="alert">
+    <svg class="gc-ico" aria-hidden="true"><use href="#i-alert"></use></svg>
+    <div>O mês informado na URL é inválido. Exibindo o mês atual.</div>
   </div>
 {% endif %}
 
-<div class="row g-3 mb-4">
-  <div class="col-12 col-md-6">
-    <div class="card gc-summary-card border-0 shadow-sm h-100">
-      <div class="card-body p-4">
-        <p class="text-uppercase small fw-semibold text-white-50 mb-2" style="letter-spacing:.06em;">Total em {{ selected_label }}</p>
-        <p class="gc-summary-value mb-1">{{ breakdown.total|brl }}</p>
-        <p class="mb-0 small text-white-50">{{ breakdown.items|length }} compra{{ breakdown.items|length|pluralize }} com parcela no mês</p>
+<div class="gc-report-top">
+  <div class="gc-report-hero-col">
+    <section class="gc-hero" aria-label="Total do mês selecionado">
+      <div class="gc-month-nav">
+        <a class="gc-iconbtn" href="?month={{ prev_value }}" aria-label="Mês anterior: {{ prev_label }}">
+          <svg class="gc-ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+        </a>
+        <div class="gc-month-nav-label">
+          <span class="gc-hero-label">Total em {{ selected_label }}</span>
+        </div>
+        <a class="gc-iconbtn" href="?month={{ next_value }}" aria-label="Próximo mês: {{ next_label }}">
+          <svg class="gc-ico" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+        </a>
       </div>
-    </div>
-  </div>
-  <div class="col-12 col-md-6">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-body p-4">
-        <p class="text-uppercase small fw-semibold text-body-secondary mb-2" style="letter-spacing:.06em;">Total no ano de {{ selected_year }}</p>
-        <p class="gc-summary-value mb-1" style="color: var(--gc-primary);">{{ year_total|brl }}</p>
-        <p class="mb-0 small text-body-secondary">Somatório das parcelas de todos os meses de {{ selected_year }}</p>
-      </div>
-    </div>
-  </div>
-</div>
+      <p class="gc-hero-value">{{ breakdown.total|brl }}</p>
+      <p class="gc-hero-sub">
+        {{ breakdown.items|length }} compra{{ breakdown.items|length|pluralize }} com parcela no mês
+      </p>
+    </section>
 
-<div class="row g-4">
-  <div class="col-12 col-lg-7">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-body p-4">
-        <h2 class="h6 mb-3">Total por mês — {{ selected_year }}</h2>
-        <div class="table-responsive">
-          <table class="table gc-table align-middle mb-0">
-            <thead>
-              <tr>
-                <th scope="col">Mês</th>
-                <th scope="col" class="text-end">Total</th>
-                <th scope="col" class="text-end"><span class="visually-hidden">Ação</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for item in months %}
-                <tr{% if item.is_selected %} class="table-active"{% endif %}>
-                  <td class="fw-medium">{{ item.label }}</td>
-                  <td class="text-end text-nowrap">{{ item.total|brl }}</td>
-                  <td class="text-end">
-                    {% if item.is_selected %}
-                      <span class="badge gc-badge-soft">Selecionado</span>
-                    {% else %}
-                      <a href="?month={{ item.value }}" class="small fw-medium">Ver mês</a>
-                    {% endif %}
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-            <tfoot>
-              <tr class="border-top">
-                <th scope="row">Total do ano</th>
-                <th class="text-end text-nowrap">{{ year_total|brl }}</th>
-                <th></th>
-              </tr>
-            </tfoot>
-          </table>
+    <details class="gc-picker d-lg-none">
+      <summary>
+        <span><svg class="gc-ico" aria-hidden="true" style="vertical-align: -4px; margin-right: 4px;"><use href="#i-calendar"></use></svg>Escolher outro mês</span>
+        <svg class="gc-ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+      </summary>
+      <form method="get" action="{% url 'core:monthly_report' %}" class="gc-picker-form">
+        <label class="visually-hidden" for="report-month">Mês de referência</label>
+        <input type="month" id="report-month" name="month" value="{{ selected_value }}" class="form-control" required>
+        <button type="submit" class="btn btn-gc-primary">Ver relatório</button>
+        <a href="{% url 'core:monthly_report' %}" class="btn btn-gc-soft">Mês atual</a>
+      </form>
+    </details>
+
+    <form method="get" action="{% url 'core:monthly_report' %}" class="gc-picker-inline d-none d-lg-flex">
+      <label class="visually-hidden" for="report-month-desktop">Mês de referência</label>
+      <input type="month" id="report-month-desktop" name="month" value="{{ selected_value }}" class="form-control" required>
+      <button type="submit" class="btn btn-gc-primary">Ver relatório</button>
+      <a href="{% url 'core:monthly_report' %}" class="btn btn-gc-soft">Mês atual</a>
+    </form>
+  </div>
+
+  <section class="gc-panel gc-year-panel" aria-labelledby="titulo-ano">
+    <div class="gc-panel-body">
+      <div class="gc-year-head">
+        <h2 class="gc-section-title" id="titulo-ano">
+          <svg class="gc-ico" aria-hidden="true"><use href="#i-calendar"></use></svg>
+          Total no ano de {{ selected_year }}
+        </h2>
+        <div class="gc-year-stepper" aria-label="Trocar ano">
+          <a href="?month={{ prev_year_value }}" aria-label="Ano anterior: {{ prev_year }}">
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+          </a>
+          <a href="?month={{ next_year_value }}" aria-label="Próximo ano: {{ next_year }}">
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </a>
         </div>
       </div>
-    </div>
-  </div>
 
-  <div class="col-12 col-lg-5">
-    <div class="card border-0 shadow-sm mb-4">
-      <div class="card-body p-4">
-        <h2 class="h6 mb-3">Por cartão em {{ selected_label }}</h2>
-        {% if breakdown.by_card %}
-          <div class="table-responsive">
-            <table class="table table-sm gc-table align-middle mb-0">
-              <thead>
-                <tr>
-                  <th scope="col">Cartão</th>
-                  <th scope="col" class="text-end">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for item in breakdown.by_card %}
-                  <tr>
-                    <td>
-                      <span class="fw-medium">{{ item.card_name }}</span>
-                      {% if item.card_last4 %}<span class="text-body-secondary small ms-1">•••• {{ item.card_last4 }}</span>{% endif %}
-                    </td>
-                    <td class="text-end fw-semibold text-nowrap">{{ item.total|brl }}</td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        {% else %}
-          <p class="text-body-secondary small mb-0">Nenhuma parcela neste mês.</p>
-        {% endif %}
+      <p class="gc-year-total">{{ year_total|brl }}</p>
+      <p class="gc-year-note">Somatório das parcelas de todos os meses de {{ selected_year }}</p>
+
+      <div class="gc-months">
+        {% for item in months %}
+          {% if item.is_selected %}
+            <div class="gc-month is-selected" aria-current="date">
+              <span class="gc-month-name">{{ item.label|slice:":3" }}</span>
+              {% if item.total %}
+                <span class="gc-month-value">{{ item.total|brl }}</span>
+              {% else %}
+                <span class="gc-month-value gc-month-value--empty">—</span>
+              {% endif %}
+              <span class="gc-month-bar" aria-hidden="true"><span style="width: {{ item.bar }}%"></span></span>
+            </div>
+          {% else %}
+            <a class="gc-month" href="?month={{ item.value }}" aria-label="{{ item.label }}: {{ item.total|brl }}">
+              <span class="gc-month-name">{{ item.label|slice:":3" }}</span>
+              {% if item.total %}
+                <span class="gc-month-value">{{ item.total|brl }}</span>
+              {% else %}
+                <span class="gc-month-value gc-month-value--empty">—</span>
+              {% endif %}
+              <span class="gc-month-bar" aria-hidden="true"><span style="width: {{ item.bar }}%"></span></span>
+            </a>
+          {% endif %}
+        {% endfor %}
       </div>
     </div>
+  </section>
+</div>
 
-    <div class="card border-0 shadow-sm">
-      <div class="card-body p-4">
-        <h2 class="h6 mb-3">Por categoria em {{ selected_label }}</h2>
-        {% if breakdown.by_category %}
-          <div class="table-responsive">
-            <table class="table table-sm gc-table align-middle mb-0">
-              <thead>
-                <tr>
-                  <th scope="col">Categoria</th>
-                  <th scope="col" class="text-end">Parcelas</th>
-                  <th scope="col" class="text-end">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for item in breakdown.by_category %}
-                  <tr>
-                    <td class="fw-medium">{{ item.label }}</td>
-                    <td class="text-end text-body-secondary">{{ item.installment_count }}</td>
-                    <td class="text-end fw-semibold text-nowrap">{{ item.total|brl }}</td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        {% else %}
-          <p class="text-body-secondary small mb-0">Nenhuma parcela neste mês.</p>
-        {% endif %}
+<div class="gc-report-grid">
+  <section class="gc-panel" aria-labelledby="titulo-por-cartao-rel">
+    <div class="gc-panel-body">
+      <div class="gc-section-head" style="padding: 0; margin-bottom: 12px;">
+        <h2 class="gc-section-title" id="titulo-por-cartao-rel">
+          <svg class="gc-ico" aria-hidden="true"><use href="#i-card"></use></svg>
+          Por cartão em {{ selected_label }}
+        </h2>
       </div>
+      {% if breakdown.by_card %}
+        <ul class="gc-list gc-bars gc-list--flat">
+          {% for item in breakdown.by_card %}
+            <li class="gc-bar-row">
+              <div class="gc-bar-head">
+                <span class="gc-bar-name">
+                  {{ item.card_name }}{% if item.card_last4 %}<small>•••• {{ item.card_last4 }}</small>{% endif %}
+                </span>
+                <span class="gc-bar-value">{{ item.total|brl }}</span>
+              </div>
+              <div class="gc-bar-track" role="presentation"><span style="width: {{ item.total|share_pct:breakdown.total }}%"></span></div>
+              <div class="gc-bar-note">
+                {{ item.installment_count }} parcela{{ item.installment_count|pluralize }} no mês
+                · {{ item.total|share_pct:breakdown.total }}%
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="gc-empty-text mb-0" style="margin-left: 0;">Nenhuma parcela neste mês.</p>
+      {% endif %}
     </div>
-  </div>
+  </section>
+
+  <section class="gc-panel" aria-labelledby="titulo-por-categoria-rel">
+    <div class="gc-panel-body">
+      <div class="gc-section-head" style="padding: 0; margin-bottom: 12px;">
+        <h2 class="gc-section-title" id="titulo-por-categoria-rel">
+          <svg class="gc-ico" aria-hidden="true"><use href="#i-tag"></use></svg>
+          Por categoria em {{ selected_label }}
+        </h2>
+      </div>
+      {% if breakdown.by_category %}
+        <ul class="gc-list gc-bars gc-list--flat gc-bars--accent">
+          {% for item in breakdown.by_category %}
+            <li class="gc-bar-row">
+              <div class="gc-bar-head">
+                <span class="gc-bar-name">{{ item.label }}</span>
+                <span class="gc-bar-value">{{ item.total|brl }}</span>
+              </div>
+              <div class="gc-bar-track" role="presentation"><span style="width: {{ item.total|share_pct:breakdown.total }}%"></span></div>
+              <div class="gc-bar-note">
+                {{ item.installment_count }} parcela{{ item.installment_count|pluralize }} no mês
+                · {{ item.total|share_pct:breakdown.total }}%
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="gc-empty-text mb-0" style="margin-left: 0;">Nenhuma parcela neste mês.</p>
+      {% endif %}
+    </div>
+  </section>
 </div>
 {% endblock %}

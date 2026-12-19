@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
 from apps.core.utils import normalize_money_input
 
@@ -37,6 +37,30 @@ class MoneyField(forms.DecimalField):
         if isinstance(value, str):
             value = normalize_money_input(value)
         return super().to_python(value)
+
+
+class LoginForm(AuthenticationForm):
+    """Login com os campos no mesmo padrão visual dos demais formulários."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.update(
+            {
+                "class": "form-control",
+                "autocomplete": "username",
+                "autocapitalize": "none",
+                "autocorrect": "off",
+                "spellcheck": "false",
+                "placeholder": "Seu nome de usuário",
+            }
+        )
+        self.fields["password"].widget.attrs.update(
+            {
+                "class": "form-control",
+                "autocomplete": "current-password",
+                "placeholder": "Sua senha",
+            }
+        )
 
 
 class SignupForm(UserCreationForm):

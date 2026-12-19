@@ -4,98 +4,111 @@
 {% block title %}{{ purchase.description }} — Gastos Cartão{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+<a class="gc-back" href="{% url 'cards:purchase_list' %}">
+  <svg class="gc-ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg>Compras
+</a>
+
+<div class="gc-page-head">
   <div>
-    <p class="gc-page-kicker mb-1">Detalhes da compra</p>
-    <h1 class="h3 mb-1">{{ purchase.description }}</h1>
-    <p class="text-body-secondary mb-0">{{ purchase.card.name }}{% if purchase.card.last4 %} · •••• {{ purchase.card.last4 }}{% endif %}</p>
+    <p class="gc-kicker">Detalhes da compra</p>
+    <h1 class="gc-page-title">{{ purchase.description }}</h1>
+    <p class="gc-page-sub mb-0">
+      {{ purchase.card.name }}{% if purchase.card.last4 %} · •••• {{ purchase.card.last4 }}{% endif %}
+    </p>
   </div>
-  <div class="d-flex flex-wrap gap-2">
-    <a href="{% url 'cards:purchase_update' purchase.pk %}" class="btn btn-primary">Editar</a>
-    <a href="{% url 'cards:purchase_delete' purchase.pk %}" class="btn btn-outline-danger">Excluir</a>
-    <a href="{% url 'cards:purchase_list' %}" class="btn btn-outline-secondary">Voltar</a>
+  <div class="gc-head-actions">
+    <a href="{% url 'cards:purchase_update' purchase.pk %}" class="btn btn-gc-primary">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-pencil"></use></svg>Editar
+    </a>
+    <a href="{% url 'cards:purchase_delete' purchase.pk %}" class="btn btn-gc-danger">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-trash"></use></svg>Excluir
+    </a>
+    <a href="{% url 'cards:purchase_list' %}" class="btn btn-gc-soft d-none d-md-inline-flex">Voltar</a>
   </div>
 </div>
 
-<div class="row g-4">
-  <div class="col-12 col-lg-4">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-body p-4">
-        <h2 class="h6 mb-3">Resumo</h2>
-        <dl class="row mb-0 gy-2">
-          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">Cartão</dt>
-          <dd class="col-7 col-sm-8 col-lg-7 mb-0 fw-medium">{{ purchase.card.name }}</dd>
-
-          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">Bandeira</dt>
-          <dd class="col-7 col-sm-8 col-lg-7 mb-0">{{ purchase.card.get_brand_display }}</dd>
-
-          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">Categoria</dt>
-          <dd class="col-7 col-sm-8 col-lg-7 mb-0">
-            {% if purchase.category %}{{ purchase.get_category_display }}{% else %}Sem categoria{% endif %}
-          </dd>
-
-          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">Valor total</dt>
-          <dd class="col-7 col-sm-8 col-lg-7 mb-0 fw-semibold">{{ purchase.total_amount|brl }}</dd>
-
-          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">Parcelas</dt>
-          <dd class="col-7 col-sm-8 col-lg-7 mb-0">{{ purchase.installments }}x</dd>
-
-          <dt class="col-5 col-sm-4 col-lg-5 text-body-secondary fw-normal small">1ª parcela</dt>
-          <dd class="col-7 col-sm-8 col-lg-7 mb-0">{{ purchase.first_installment_month_label|capfirst }}</dd>
-        </dl>
-      </div>
-    </div>
+<section class="gc-hero" aria-label="Valor total da compra">
+  <div class="gc-hero-top">
+    <span class="gc-hero-label">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-wallet"></use></svg>Valor total
+    </span>
+    <span class="gc-hero-pill">{{ purchase.installments }}x</span>
   </div>
+  <p class="gc-hero-value">{{ purchase.total_amount|brl }}</p>
+  <p class="gc-hero-sub">
+    {% if purchase.category %}{{ purchase.get_category_display }}{% else %}Sem categoria{% endif %}
+    · {{ purchase.card.name }}
+  </p>
+</section>
 
-  <div class="col-12 col-lg-8">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-          <h2 class="h6 mb-0">Cronograma de parcelas</h2>
-          <span class="badge gc-badge-soft">{{ purchase.installments }}x</span>
+<div class="gc-detail-grid gc-section" style="margin-top: 16px;">
+  <section class="gc-panel" aria-labelledby="titulo-resumo">
+    <div class="gc-panel-body">
+      <h2 class="gc-section-title mb-3" id="titulo-resumo">
+        <svg class="gc-ico" aria-hidden="true"><use href="#i-info"></use></svg>Resumo
+      </h2>
+      <dl class="gc-dl">
+        <div class="gc-dl-row">
+          <dt>Cartão</dt>
+          <dd>{{ purchase.card.name }}</dd>
         </div>
-
-        <div class="table-responsive">
-          <table class="table gc-table align-middle mb-0">
-            <thead>
-              <tr>
-                <th scope="col">Parcela</th>
-                <th scope="col">Mês</th>
-                <th scope="col" class="text-end">Valor</th>
-                <th scope="col" class="text-end">Observação</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for installment in schedule %}
-                <tr{% if installment.is_last %} class="gc-schedule-last"{% endif %}>
-                  <td class="fw-medium">{{ installment.number }}/{{ purchase.installments }}</td>
-                  <td>{{ installment.month_label|capfirst }}</td>
-                  <td class="text-end fw-semibold text-nowrap">{{ installment.amount|brl }}</td>
-                  <td class="text-end">
-                    {% if installment.is_last %}
-                      <span class="badge text-bg-warning-subtle text-warning-emphasis border border-warning-subtle">Última parcela</span>
-                    {% else %}
-                      <span class="text-body-secondary small">—</span>
-                    {% endif %}
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-            <tfoot>
-              <tr class="border-top">
-                <th scope="row" colspan="2">Total</th>
-                <th class="text-end text-nowrap">{{ schedule_total|brl }}</th>
-                <th></th>
-              </tr>
-            </tfoot>
-          </table>
+        <div class="gc-dl-row">
+          <dt>Bandeira</dt>
+          <dd>{{ purchase.card.get_brand_display }}</dd>
         </div>
-
-        <p class="small text-body-secondary mb-0 mt-3">
-          A soma das parcelas é sempre igual ao valor total da compra; a diferença de centavos fica na última parcela.
-        </p>
-      </div>
+        <div class="gc-dl-row">
+          <dt>Categoria</dt>
+          <dd>{% if purchase.category %}{{ purchase.get_category_display }}{% else %}Sem categoria{% endif %}</dd>
+        </div>
+        <div class="gc-dl-row">
+          <dt>Valor total</dt>
+          <dd class="gc-num">{{ purchase.total_amount|brl }}</dd>
+        </div>
+        <div class="gc-dl-row">
+          <dt>Parcelas</dt>
+          <dd>{{ purchase.installments }}x</dd>
+        </div>
+        <div class="gc-dl-row">
+          <dt>1ª parcela</dt>
+          <dd>{{ purchase.first_installment_month_label|capfirst }}</dd>
+        </div>
+      </dl>
     </div>
-  </div>
+  </section>
+
+  <section class="gc-panel" aria-labelledby="titulo-cronograma">
+    <div class="gc-panel-body">
+      <div class="gc-section-head" style="padding: 0; margin-bottom: 10px;">
+        <h2 class="gc-section-title" id="titulo-cronograma">
+          <svg class="gc-ico" aria-hidden="true"><use href="#i-calendar"></use></svg>Cronograma de parcelas
+        </h2>
+        <span class="gc-badge">{{ purchase.installments }}x</span>
+      </div>
+
+      <ol class="gc-timeline">
+        {% for installment in schedule %}
+          <li class="gc-tl-item{% if installment.is_last %} is-last{% endif %}">
+            <span class="gc-tl-node" aria-hidden="true">{{ installment.number }}</span>
+            <div class="gc-tl-body">
+              <span class="gc-tl-title">{{ installment.month_label|capfirst }}</span>
+              <span class="gc-tl-sub">
+                Parcela {{ installment.number }}/{{ purchase.installments }}{% if installment.is_last %} · Última parcela{% endif %}
+              </span>
+            </div>
+            <span class="gc-tl-amount">{{ installment.amount|brl }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+
+      <div class="gc-total-row">
+        <span>Total</span>
+        <strong>{{ schedule_total|brl }}</strong>
+      </div>
+
+      <p class="gc-footnote">
+        A soma das parcelas é sempre igual ao valor total da compra; a diferença de centavos fica na última parcela.
+      </p>
+    </div>
+  </section>
 </div>
 {% endblock %}

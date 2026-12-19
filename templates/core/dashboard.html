@@ -4,117 +4,137 @@
 {% block title %}Dashboard — Gastos Cartão{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+<div class="gc-page-head">
   <div>
-    <p class="gc-page-kicker mb-1">Dashboard</p>
-    <h1 class="h3 mb-0">Resumo de {{ current_label|capfirst }}</h1>
+    <p class="gc-kicker">Dashboard</p>
+    <h1 class="gc-page-title">Resumo de {{ current_label|capfirst }}</h1>
   </div>
-  <div class="d-flex flex-wrap gap-2">
-    <a href="{% url 'cards:purchase_create' %}" class="btn btn-primary">+ Nova compra</a>
-    <a href="{% url 'cards:card_create' %}" class="btn btn-outline-secondary">+ Novo cartão</a>
+  <div class="gc-head-actions d-none d-md-flex">
+    <a href="{% url 'cards:card_create' %}" class="btn btn-gc-soft">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-card"></use></svg>Novo cartão
+    </a>
+    <a href="{% url 'cards:purchase_create' %}" class="btn btn-gc-primary">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-plus"></use></svg>Nova compra
+    </a>
   </div>
 </div>
 
 {% if not has_cards %}
-  <div class="alert alert-info border-0 shadow-sm" role="alert">
-    Você ainda não cadastrou nenhum cartão.
-    <a href="{% url 'cards:card_create' %}" class="alert-link">Cadastre o primeiro cartão</a>
-    para começar a registrar suas compras.
+  <div class="gc-notice gc-notice--info" role="status">
+    <svg class="gc-ico" aria-hidden="true"><use href="#i-info"></use></svg>
+    <div>
+      Você ainda não cadastrou nenhum cartão.
+      <a href="{% url 'cards:card_create' %}" class="alert-link">Cadastre o primeiro cartão</a>
+      para começar a registrar suas compras.
+    </div>
   </div>
 {% endif %}
 
-<div class="row g-3 mb-4">
-  <div class="col-12 col-lg-4">
-    <div class="card gc-summary-card border-0 shadow-sm h-100">
-      <div class="card-body p-4 d-flex flex-column justify-content-between">
-        <p class="text-uppercase small fw-semibold text-white-50 mb-2" style="letter-spacing:.06em;">Total do mês atual</p>
-        <div>
-          <p class="gc-summary-value mb-1">{{ current.total|brl }}</p>
-          <p class="mb-0 small text-white-50">
-            {{ current_label|capfirst }} · {{ current.items|length }} compra{{ current.items|length|pluralize }} com parcela no mês
-          </p>
-        </div>
-      </div>
-    </div>
+<div class="gc-dash-top">
+<section class="gc-hero gc-dash-hero" aria-label="Total do mês atual">
+  <div class="gc-hero-top">
+    <span class="gc-hero-label">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-wallet"></use></svg>Total do mês atual
+    </span>
+    <span class="gc-hero-pill">{{ current_label|capfirst }}</span>
+  </div>
+  <p class="gc-hero-value">{{ current.total|brl }}</p>
+  <p class="gc-hero-sub">
+    {{ current.items|length }} compra{{ current.items|length|pluralize }} com parcela no mês
+  </p>
+  <div class="gc-hero-footer">
+    <a href="{% url 'core:monthly_report' %}" class="btn btn-gc-glass btn-sm">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-chart"></use></svg>Ver relatório
+    </a>
+    <a href="{% url 'cards:purchase_create' %}" class="btn btn-gc-glass btn-sm d-inline-flex d-md-none">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-plus"></use></svg>Nova compra
+    </a>
+  </div>
+</section>
+
+<section class="gc-section gc-dash-cards" aria-labelledby="titulo-por-cartao">
+  <div class="gc-section-head">
+    <h2 class="gc-section-title" id="titulo-por-cartao">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-card"></use></svg>
+      Total por cartão em {{ current_label }}
+    </h2>
+    {% with card_count=current.by_card|length %}
+      <span class="gc-badge gc-badge--neutral">
+        {% if card_count == 1 %}1 cartão{% else %}{{ card_count }} cartões{% endif %}
+      </span>
+    {% endwith %}
   </div>
 
-  <div class="col-12 col-lg-8">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-          <h2 class="h6 mb-0">Total por cartão em {{ current_label }}</h2>
-          {% with card_count=current.by_card|length %}
-            <span class="badge gc-badge-soft">
-              {% if card_count == 1 %}1 cartão{% else %}{{ card_count }} cartões{% endif %}
+  {% if current.by_card %}
+    <ul class="gc-list gc-bars">
+      {% for item in current.by_card %}
+        <li class="gc-bar-row{% cycle '' ' gc-bar--accent' %}">
+          <div class="gc-bar-head">
+            <span class="gc-bar-name">
+              {{ item.card_name }}{% if item.card_last4 %}<small>•••• {{ item.card_last4 }}</small>{% endif %}
             </span>
-          {% endwith %}
-        </div>
-
-        {% if current.by_card %}
-          <div class="table-responsive">
-            <table class="table table-sm gc-table align-middle mb-0">
-              <thead>
-                <tr>
-                  <th scope="col">Cartão</th>
-                  <th scope="col" class="text-end">Parcelas</th>
-                  <th scope="col" class="text-end">Total no mês</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for item in current.by_card %}
-                  <tr>
-                    <td>
-                      <span class="fw-medium">{{ item.card_name }}</span>
-                      {% if item.card_last4 %}<span class="text-body-secondary small ms-1">•••• {{ item.card_last4 }}</span>{% endif %}
-                    </td>
-                    <td class="text-end text-body-secondary">{{ item.installment_count }}</td>
-                    <td class="text-end fw-semibold text-nowrap">{{ item.total|brl }}</td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
+            <span class="gc-bar-value">{{ item.total|brl }}</span>
           </div>
-        {% else %}
-          <div class="gc-empty py-4">
-            <p class="text-body-secondary mb-1">Nenhuma parcela prevista para este mês.</p>
-            <p class="small text-body-secondary mb-0">Cadastre uma compra para ver os valores aqui.</p>
+          <div class="gc-bar-track" role="presentation">
+            <span style="width: {{ item.total|share_pct:current.total }}%"></span>
           </div>
-        {% endif %}
-      </div>
+          <div class="gc-bar-note">
+            {{ item.installment_count }} parcela{{ item.installment_count|pluralize }} no mês
+            · {{ item.total|share_pct:current.total }}% do total
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="gc-panel gc-empty">
+      <div class="gc-empty-icon" aria-hidden="true"><svg class="gc-ico"><use href="#i-card"></use></svg></div>
+      <p class="gc-empty-title">Nenhuma parcela prevista para este mês.</p>
+      <p class="gc-empty-text">Cadastre uma compra para ver os valores aqui.</p>
+      <a href="{% url 'cards:purchase_create' %}" class="btn btn-gc-primary">
+        <svg class="gc-ico" aria-hidden="true"><use href="#i-plus"></use></svg>Cadastrar compra
+      </a>
     </div>
+  {% endif %}
+</section>
+</div>
+
+<section class="gc-section" aria-labelledby="titulo-proximas-faturas">
+  <div class="gc-section-head">
+    <h2 class="gc-section-title" id="titulo-proximas-faturas">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-calendar"></use></svg>
+      Próximas faturas
+    </h2>
+    <span class="gc-section-note d-none d-md-inline">Próximos 3 meses</span>
   </div>
-</div>
 
-<h2 class="h5 mb-3">Próximas faturas</h2>
-<div class="row g-3">
-  {% for invoice in upcoming %}
-    <div class="col-12 col-md-4">
-      <div class="card border-0 shadow-sm h-100">
-        <div class="card-body p-4">
-          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-            <h3 class="h6 mb-0">{{ invoice.label|capfirst }}</h3>
-            <span class="badge gc-badge-soft text-nowrap">{{ invoice.total|brl }}</span>
-          </div>
-
-          {% if invoice.cards %}
-            <ul class="list-unstyled mb-0">
-              {% for item in invoice.cards %}
-                <li class="d-flex justify-content-between align-items-baseline gap-3 py-2 border-top">
-                  <div>
-                    <span class="fw-medium">{{ item.card.card_name }}</span>
-                    {% if item.card.card_last4 %}<span class="text-body-secondary small">•••• {{ item.card.card_last4 }}</span>{% endif %}
-                    <div class="small text-body-secondary">Vence em {{ item.due_date|date:"d/m/Y" }}</div>
-                  </div>
-                  <span class="fw-semibold text-nowrap">{{ item.card.total|brl }}</span>
-                </li>
-              {% endfor %}
-            </ul>
-          {% else %}
-            <p class="small text-body-secondary mb-0 pt-2 border-top">Nenhuma fatura prevista.</p>
-          {% endif %}
+  <div class="gc-snap">
+    {% for invoice in upcoming %}
+      <article class="gc-invoice">
+        <div class="gc-invoice-head">
+          <span class="gc-invoice-month">{{ invoice.label|capfirst }}</span>
+          <svg class="gc-ico" aria-hidden="true" style="color: var(--gc-ink-3);"><use href="#i-calendar"></use></svg>
         </div>
-      </div>
-    </div>
-  {% endfor %}
-</div>
+        <p class="gc-invoice-total">{{ invoice.total|brl }}</p>
+
+        {% if invoice.cards %}
+          <ul class="gc-invoice-cards">
+            {% for item in invoice.cards %}
+              <li>
+                <div>
+                  <div class="gc-invoice-card-name">
+                    {{ item.card.card_name }}{% if item.card.card_last4 %} <span style="color: var(--gc-ink-3); font-weight: 500;">•••• {{ item.card.card_last4 }}</span>{% endif %}
+                  </div>
+                  <div class="gc-invoice-card-due">Vence em {{ item.due_date|date:"d/m/Y" }}</div>
+                </div>
+                <span class="gc-invoice-card-value">{{ item.card.total|brl }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="gc-invoice-empty">Nenhuma fatura prevista.</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

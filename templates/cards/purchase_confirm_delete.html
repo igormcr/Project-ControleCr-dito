@@ -5,34 +5,51 @@
 
 {% block content %}
 <div class="gc-form-card">
-  <div class="mb-4">
-    <p class="gc-page-kicker mb-1">Compras</p>
-    <h1 class="h3 mb-0">Excluir compra</h1>
+  <a class="gc-back" href="{% url 'cards:purchase_detail' purchase.pk %}">
+    <svg class="gc-ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg>Detalhes da compra
+  </a>
+
+  <div class="gc-page-head">
+    <div>
+      <p class="gc-kicker">Compras</p>
+      <h1 class="gc-page-title">Excluir compra</h1>
+    </div>
   </div>
 
-  <div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-      <p class="mb-3">Tem certeza de que deseja excluir a compra <strong>{{ purchase.description }}</strong>?</p>
-
-      <dl class="row mb-0 gy-2">
-        <dt class="col-5 col-sm-4 text-body-secondary fw-normal small">Cartão</dt>
-        <dd class="col-7 col-sm-8 mb-0">{{ purchase.card.name }}</dd>
-
-        <dt class="col-5 col-sm-4 text-body-secondary fw-normal small">Valor total</dt>
-        <dd class="col-7 col-sm-8 mb-0 fw-semibold">{{ purchase.total_amount|brl }}</dd>
-
-        <dt class="col-5 col-sm-4 text-body-secondary fw-normal small">Parcelas</dt>
-        <dd class="col-7 col-sm-8 mb-0">{{ purchase.installments }}x · 1ª em {{ purchase.first_installment_date|date:"m/Y" }}</dd>
-      </dl>
-
-      <div class="alert alert-danger mt-4 mb-0" role="alert">
-        Todas as parcelas dessa compra deixarão de aparecer no dashboard e no relatório. Esta ação não poderá ser desfeita.
+  <div class="gc-panel">
+    <div class="gc-panel-body">
+      <div class="gc-empty-icon gc-empty-icon--danger" aria-hidden="true">
+        <svg class="gc-ico"><use href="#i-trash"></use></svg>
       </div>
 
-      <form method="post" class="d-flex flex-wrap gap-2 mt-4">
+      <p class="gc-question">Tem certeza de que deseja excluir a compra <strong>{{ purchase.description }}</strong>?</p>
+
+      <dl class="gc-dl" style="margin-bottom: 4px;">
+        <div class="gc-dl-row">
+          <dt>Cartão</dt>
+          <dd>{{ purchase.card.name }}</dd>
+        </div>
+        <div class="gc-dl-row">
+          <dt>Valor total</dt>
+          <dd class="gc-num">{{ purchase.total_amount|brl }}</dd>
+        </div>
+        <div class="gc-dl-row">
+          <dt>Parcelas</dt>
+          <dd>{{ purchase.installments }}x · 1ª em {{ purchase.first_installment_date|date:"m/Y" }}</dd>
+        </div>
+      </dl>
+
+      <div class="gc-danger-note" role="alert">
+        <svg class="gc-ico" aria-hidden="true"><use href="#i-alert"></use></svg>
+        <div>Todas as parcelas dessa compra deixarão de aparecer no dashboard e no relatório. Esta ação não poderá ser desfeita.</div>
+      </div>
+
+      <form method="post" class="gc-form-actions">
         {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Excluir compra</button>
-        <a href="{% url 'cards:purchase_detail' purchase.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-danger">
+          <svg class="gc-ico" aria-hidden="true"><use href="#i-trash"></use></svg>Excluir compra
+        </button>
+        <a href="{% url 'cards:purchase_detail' purchase.pk %}" class="btn btn-gc-soft">Cancelar</a>
       </form>
     </div>
   </div>

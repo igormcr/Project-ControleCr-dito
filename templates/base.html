@@ -2,61 +2,138 @@
 <html lang="pt-br">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eef3f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#050b0e" media="(prefers-color-scheme: dark)">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gastos Cartão">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Controle pessoal de gastos e parcelas no cartão de crédito.">
   <title>{% block title %}Gastos Cartão{% endblock %}</title>
+
+  <link rel="icon" type="image/svg+xml" href="{% static 'icons/icon.svg' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'icons/favicon-32.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% url 'core:manifest' %}">
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="{% static 'css/main.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body class="d-flex flex-column min-vh-100">
-  <nav class="navbar navbar-expand-lg navbar-dark gc-navbar shadow-sm">
-    <div class="container">
-      <a class="navbar-brand fw-bold" href="{% url 'core:dashboard' %}">Gastos<span class="brand-accent">Cartão</span></a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menu de navegação">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+<body class="gc-body{% if user.is_authenticated %} gc-authed{% endif %} {% block body_class %}{% endblock %}" data-sw-url="{% url 'core:service_worker' %}">
+  {# ---------------------------------------------------------------- Ícones (SF Symbols-like) #}
+  <svg class="gc-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M2.5 9.5h19"/><path d="M6.5 14.5h4"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.75 20v-5.5h4.5V20"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 16v-4"/><path d="M12.5 16V8"/><path d="M17 16v-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M5.5 9.5 12 16l6.5-6.5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3-8.7 8.7-8.3-8.3Z"/><circle cx="8" cy="8" r="1.4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3L12 4Z"/><path d="M12 10v4.2"/><circle cx="12" cy="16.7" r=".7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5 4 20Z"/><path d="M14.5 6l3 3"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2 2 0 0 1 19.5 7v1"/><rect x="3.5" y="8" width="17" height="12" rx="3"/><path d="M16.5 14H18"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M4 16.5 9.5 11l3.5 3.5L20 7.5"/><path d="M15 7.5h5v5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 19.5 6v6c0 4.2-3 7.2-7.5 8.5C7.5 19.2 4.5 16.2 4.5 12V6L12 3.5Z"/><path d="M9 12.2l2.2 2.2 4-4.2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol>
+  </svg>
 
-      <div class="collapse navbar-collapse" id="mainNav">
-        {% if user.is_authenticated %}
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0 mt-2 mt-lg-0">
-            <li class="nav-item">
-              <a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'core:dashboard' %}">Dashboard</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link{% if request.resolver_match.url_name|slice:':4' == 'card' %} active{% endif %}" href="{% url 'cards:card_list' %}">Cartões</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link{% if request.resolver_match.url_name|slice:':8' == 'purchase' %} active{% endif %}" href="{% url 'cards:purchase_list' %}">Compras</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link{% if request.resolver_match.url_name == 'monthly_report' %} active{% endif %}" href="{% url 'core:monthly_report' %}">Relatório mensal</a>
-            </li>
-          </ul>
-          <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 pb-2 pb-lg-0">
-            <span class="navbar-text text-white-50 small me-lg-2">Olá, <strong class="text-white fw-medium">{{ user.get_username }}</strong></span>
-            <form method="post" action="{% url 'core:logout' %}" class="d-grid d-lg-inline">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline-light btn-sm">Sair</button>
-            </form>
+  {# ---------------------------------------------------------------- Barra superior #}
+  <header class="gc-topbar">
+    <div class="gc-topbar-inner">
+      <a class="gc-brand" href="{% if user.is_authenticated %}{% url 'core:dashboard' %}{% else %}{% url 'core:login' %}{% endif %}" aria-label="Gastos Cartão — início">
+        <span class="gc-brand-mark" aria-hidden="true"><svg class="gc-ico"><use href="#i-card"></use></svg></span>
+        <span class="gc-brand-name">Gastos<span>Cartão</span></span>
+      </a>
+
+      {% if user.is_authenticated %}
+        <nav class="gc-nav" aria-label="Navegação principal">
+          <a class="gc-nav-link{% if request.resolver_match.url_name == 'dashboard' %} is-active{% endif %}" href="{% url 'core:dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-home"></use></svg>Início
+          </a>
+          <a class="gc-nav-link{% if request.resolver_match.url_name|slice:':8' == 'purchase' %} is-active{% endif %}" href="{% url 'cards:purchase_list' %}"{% if request.resolver_match.url_name|slice:':8' == 'purchase' %} aria-current="page"{% endif %}>
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-bag"></use></svg>Compras
+          </a>
+          <a class="gc-nav-link{% if request.resolver_match.url_name|slice:':4' == 'card' %} is-active{% endif %}" href="{% url 'cards:card_list' %}"{% if request.resolver_match.url_name|slice:':4' == 'card' %} aria-current="page"{% endif %}>
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-card"></use></svg>Cartões
+          </a>
+          <a class="gc-nav-link{% if request.resolver_match.url_name == 'monthly_report' %} is-active{% endif %}" href="{% url 'core:monthly_report' %}"{% if request.resolver_match.url_name == 'monthly_report' %} aria-current="page"{% endif %}>
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-chart"></use></svg>Relatório
+          </a>
+        </nav>
+
+        <div class="gc-top-actions">
+          <a href="{% url 'cards:purchase_create' %}" class="btn btn-gc-primary gc-top-cta d-none d-lg-inline-flex">
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-plus"></use></svg>Nova compra
+          </a>
+
+          <div class="dropdown">
+            <button class="gc-avatar" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu da conta de {{ user.get_username }}">
+              {{ user.username|slice:":1"|upper }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end gc-menu">
+              <li>
+                <div class="gc-menu-head">
+                  <span>Conectado como</span>
+                  <strong>{{ user.get_username }}</strong>
+                </div>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item" href="{% url 'cards:purchase_create' %}">
+                  <svg class="gc-ico" aria-hidden="true"><use href="#i-plus"></use></svg>Nova compra
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'cards:card_create' %}">
+                  <svg class="gc-ico" aria-hidden="true"><use href="#i-card"></use></svg>Novo cartão
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'core:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item gc-menu-danger">
+                    <svg class="gc-ico" aria-hidden="true"><use href="#i-logout"></use></svg>Sair
+                  </button>
+                </form>
+              </li>
+            </ul>
           </div>
-        {% else %}
-          <div class="d-flex flex-column flex-lg-row gap-2 ms-lg-auto pt-2 pt-lg-0">
-            <a class="btn btn-outline-light btn-sm" href="{% url 'core:login' %}">Entrar</a>
-            <a class="btn btn-light btn-sm" href="{% url 'core:signup' %}">Criar conta</a>
-          </div>
-        {% endif %}
-      </div>
+        </div>
+      {% endif %}
     </div>
-  </nav>
+  </header>
 
-  <main class="container py-4 flex-grow-1">
+  {# ---------------------------------------------------------------- Conteúdo #}
+  <main class="{% block main_class %}gc-main{% endblock %}">
     {% if messages %}
       <div class="gc-messages" aria-live="polite">
         {% for message in messages %}
-          <div class="alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag }}{% endif %} alert-dismissible fade show shadow-sm border-0" role="alert"{% if message.level_tag == 'success' %} data-autodismiss="7000"{% endif %}>
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
-          </div>
+          {% with tag=message.level_tag %}
+            <div class="gc-toast gc-toast--{% if tag == 'error' %}danger{% else %}{{ tag|default:'info' }}{% endif %}" role="status"{% if tag == 'success' %} data-autodismiss="7000"{% endif %}>
+              <svg class="gc-ico gc-toast-icon" aria-hidden="true"><use href="#i-{% if tag == 'success' %}check{% elif tag == 'error' or tag == 'warning' %}alert{% else %}info{% endif %}"></use></svg>
+              <div class="gc-toast-body">{{ message }}</div>
+              <button type="button" class="gc-toast-close" data-gc-dismiss aria-label="Fechar aviso">
+                <svg class="gc-ico" aria-hidden="true"><use href="#i-x"></use></svg>
+              </button>
+            </div>
+          {% endwith %}
         {% endfor %}
       </div>
     {% endif %}
@@ -64,11 +141,47 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="gc-footer border-top py-3 mt-auto">
-    <div class="container text-center text-body-secondary small">
-      Gastos Cartão — controle pessoal de gastos no cartão de crédito.
-    </div>
+  <footer class="gc-footer">
+    Gastos Cartão — controle pessoal de gastos no cartão de crédito.
   </footer>
+
+  {# ---------------------------------------------------------------- Tab bar (iPhone) #}
+  {% if user.is_authenticated %}
+    <nav class="gc-tabbar" aria-label="Navegação rápida">
+      <a class="gc-tab{% if request.resolver_match.url_name == 'dashboard' %} is-active{% endif %}" href="{% url 'core:dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>
+        <svg class="gc-ico" aria-hidden="true"><use href="#i-home"></use></svg>
+        <span>Início</span>
+      </a>
+      <a class="gc-tab{% if request.resolver_match.url_name|slice:':8' == 'purchase' %} is-active{% endif %}" href="{% url 'cards:purchase_list' %}"{% if request.resolver_match.url_name|slice:':8' == 'purchase' %} aria-current="page"{% endif %}>
+        <svg class="gc-ico" aria-hidden="true"><use href="#i-bag"></use></svg>
+        <span>Compras</span>
+      </a>
+      <a class="gc-tab gc-tab--fab{% if request.resolver_match.url_name == 'purchase_create' %} is-active{% endif %}" href="{% url 'cards:purchase_create' %}" aria-label="Nova compra"{% if request.resolver_match.url_name == 'purchase_create' %} aria-current="page"{% endif %}>
+        <span class="gc-fab" aria-hidden="true"><svg class="gc-ico"><use href="#i-plus"></use></svg></span>
+      </a>
+      <a class="gc-tab{% if request.resolver_match.url_name|slice:':4' == 'card' %} is-active{% endif %}" href="{% url 'cards:card_list' %}"{% if request.resolver_match.url_name|slice:':4' == 'card' %} aria-current="page"{% endif %}>
+        <svg class="gc-ico" aria-hidden="true"><use href="#i-card"></use></svg>
+        <span>Cartões</span>
+      </a>
+      <a class="gc-tab{% if request.resolver_match.url_name == 'monthly_report' %} is-active{% endif %}" href="{% url 'core:monthly_report' %}"{% if request.resolver_match.url_name == 'monthly_report' %} aria-current="page"{% endif %}>
+        <svg class="gc-ico" aria-hidden="true"><use href="#i-chart"></use></svg>
+        <span>Relatório</span>
+      </a>
+    </nav>
+  {% endif %}
+
+  {# ---------------------------------------------------------------- Instalar app (PWA) #}
+  <div id="gc-install-banner" class="gc-install-banner" role="region" aria-label="Instalar o aplicativo" hidden>
+    <img src="{% static 'icons/icon-192.png' %}" alt="" width="42" height="42" class="gc-install-icon">
+    <div class="gc-install-copy">
+      <strong class="gc-install-title">Instale o Gastos Cartão</strong>
+      <span id="gc-install-text" class="gc-install-text">Adicione à Tela de Início e use em tela cheia.</span>
+    </div>
+    <button type="button" class="gc-install-action" id="gc-install-action" hidden>Instalar</button>
+    <button type="button" class="gc-install-dismiss" id="gc-install-dismiss" aria-label="Fechar aviso de instalação">
+      <svg class="gc-ico" aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
   <script src="{% static 'js/main.js' %}"></script>

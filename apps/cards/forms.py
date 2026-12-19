@@ -162,7 +162,9 @@ class PurchaseForm(forms.ModelForm):
 
         self.fields["card"].queryset = cards.order_by("name", "pk")
         self.fields["card"].empty_label = "Selecione um cartão"
-        self.fields["category"].empty_label = "Sem categoria"
+        self.fields["category"].choices = [("", "Sem categoria")] + [
+            choice for choice in self.fields["category"].choices if choice[0] != ""
+        ]
 
     def clean_first_installment_date(self):
         value: date = self.cleaned_data["first_installment_date"]

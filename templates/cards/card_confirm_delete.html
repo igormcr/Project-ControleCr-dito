@@ -4,32 +4,50 @@
 
 {% block content %}
 <div class="gc-form-card">
-  <div class="mb-4">
-    <p class="gc-page-kicker mb-1">Cartões</p>
-    <h1 class="h3 mb-0">Excluir cartão</h1>
+  <a class="gc-back" href="{% url 'cards:card_list' %}">
+    <svg class="gc-ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg>Meus cartões
+  </a>
+
+  <div class="gc-page-head">
+    <div>
+      <p class="gc-kicker">Cartões</p>
+      <h1 class="gc-page-title">Excluir cartão</h1>
+    </div>
   </div>
 
-  <div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-      <p class="mb-3">Tem certeza de que deseja excluir o cartão <strong>{{ card.name }}</strong>{% if card.last4 %} (•••• {{ card.last4 }}){% endif %}?</p>
+  <div class="gc-panel">
+    <div class="gc-panel-body">
+      <div class="gc-empty-icon gc-empty-icon--danger" aria-hidden="true">
+        <svg class="gc-ico"><use href="#i-trash"></use></svg>
+      </div>
+
+      <p class="gc-question">
+        Tem certeza de que deseja excluir o cartão <strong>{{ card.name }}</strong>{% if card.last4 %} (•••• {{ card.last4 }}){% endif %}?
+      </p>
 
       {% with purchase_count=card.purchases.count %}
         {% if purchase_count %}
-          <div class="alert alert-danger" role="alert">
-            Este cartão possui {{ purchase_count }} compra{{ purchase_count|pluralize }} vinculada{{ purchase_count|pluralize }}.
-            Ao excluí-lo, {{ purchase_count|pluralize:"essa compra também será apagada,essas compras também serão apagadas" }}.
+          <div class="gc-danger-note" role="alert">
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <div>
+              Este cartão possui {{ purchase_count }} compra{{ purchase_count|pluralize }} vinculada{{ purchase_count|pluralize }}.
+              Ao excluí-lo, {{ purchase_count|pluralize:"essa compra também será apagada,essas compras também serão apagadas" }}.
+            </div>
           </div>
         {% else %}
-          <div class="alert alert-warning" role="alert">
-            Este cartão não possui compras vinculadas. A exclusão não poderá ser desfeita.
+          <div class="gc-danger-note gc-danger-note--soft" role="alert">
+            <svg class="gc-ico" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <div>Este cartão não possui compras vinculadas. A exclusão não poderá ser desfeita.</div>
           </div>
         {% endif %}
       {% endwith %}
 
-      <form method="post" class="d-flex flex-wrap gap-2 mt-4">
+      <form method="post" class="gc-form-actions">
         {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Excluir cartão</button>
-        <a href="{% url 'cards:card_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-danger">
+          <svg class="gc-ico" aria-hidden="true"><use href="#i-trash"></use></svg>Excluir cartão
+        </button>
+        <a href="{% url 'cards:card_list' %}" class="btn btn-gc-soft">Cancelar</a>
       </form>
     </div>
   </div>
