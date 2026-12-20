@@ -3044,9 +3044,9 @@ body.gc-typing .gc-tabbar {
   box-shadow: 0 18px 40px -16px rgba(4, 24, 32, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
-/* Sem tab bar (login/cadastro): encosta na área segura de baixo. */
+/* Login/cadastro: o aviso de instalação nunca aparece sobre o formulário. */
 body:not(.gc-authed) .gc-install-banner {
-  bottom: calc(14px + var(--gc-safe-bottom));
+  display: none !important;
 }
 
 .gc-install-icon {
@@ -3121,8 +3121,7 @@ body:not(.gc-authed) .gc-install-banner {
 }
 
 @media (min-width: 992px) {
-  .gc-install-banner,
-  body:not(.gc-authed) .gc-install-banner {
+  .gc-install-banner {
     bottom: 18px;
   }
 }

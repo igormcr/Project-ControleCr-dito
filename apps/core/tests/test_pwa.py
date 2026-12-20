@@ -263,6 +263,31 @@ def test_frontend_assets_implement_install_banner_and_month_fallback():
         assert snippet in css, f"Trecho ausente em main.css: {snippet}"
 
 
+def test_install_banner_never_covers_guest_pages(client):
+    # Login e cadastro não têm a classe que libera o banner de instalação.
+    for name in ("core:login", "core:signup"):
+        html = client.get(reverse(name)).content.decode()
+        assert 'class="gc-body' in html
+        assert "gc-authed" not in html
+
+    base = settings.BASE_DIR
+    js = (base / "static" / "js" / "main.js").read_text(encoding="utf-8")
+    css = (base / "static" / "css" / "main.css").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # O JS só inicializa o banner em páginas autenticadas e não fica preso no
+    # estado "Aguardando permissão do navegador…".
+    assert 'const isAuthedPage = document.body.classList.contains("gc-authed");' in js
+    assert "if (banner && isAuthedPage)" in js
+    assert "Aguardando permissão do navegador" not in js
+
+    # O CSS esconde o banner em páginas públicas (defesa em profundidade).
+    assert (
+        "body:not(.gc-authed) .gc-install-banner {\n"
+        "  display: none !important;\n"
+        "}"
+    ) in css
+
+
 # ---------------------------------------------------------------------------
 # Ícones
 # ---------------------------------------------------------------------------

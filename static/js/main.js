@@ -70,11 +70,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // - Android/desktop (Chrome, Edge, Samsung): botão "Instalar" via
   //   beforeinstallprompt.
   // - iPhone (Safari): instrução para Compartilhar > Adicionar à Tela de Início.
-  // O aviso some ao instalar, ao abrir em modo standalone ou ao ser fechado.
+  // O aviso só aparece para usuários autenticados (nunca sobre login/cadastro),
+  // some ao instalar, ao abrir em modo standalone ou ao ser fechado, e fica
+  // oculto enquanto o navegador não oferecer a instalação.
   // -------------------------------------------------------------------------
   const banner = document.getElementById("gc-install-banner");
+  const isAuthedPage = document.body.classList.contains("gc-authed");
 
-  if (banner) {
+  if (banner && isAuthedPage) {
     const DISMISS_KEY = "gc-install-dismissed";
     const bannerText = document.getElementById("gc-install-text");
     const installButton = document.getElementById("gc-install-action");
@@ -119,20 +122,20 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       const states = {
-        waiting: { text: "Aguardando permissão do navegador…", action: false },
         ready: { text: "Pronto para instalar — toque em Instalar", action: true },
         ios: { text: "Toque em Compartilhar e escolha “Adicionar à Tela de Início”.", action: false },
         installed: { text: "", action: false }, // hideBanner será chamado
       };
-      const cfg = states[state] || states.waiting;
+      const cfg = states[state];
+      if (!cfg) {
+        hideBanner();
+        return;
+      }
       if (bannerText) bannerText.textContent = cfg.text;
       if (installButton) installButton.hidden = !cfg.action;
       banner.hidden = false;
       if (state === 'installed') hideBanner();
     };
-
-    // Mantém compatibilidade com chamadas antigas
-    const showBanner = (text, withAction) => setBannerState(text ? 'ready' : 'waiting');
 
     let deferredPrompt = null;
 
@@ -172,8 +175,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isIosSafari()) {
       setBannerState('ios');
     } else {
-      // Não é iOS: espera o beforeinstallprompt
-      setBannerState('waiting');
+      // Android/desktop: só exibe quando o navegador disparar beforeinstallprompt.
+      hideBanner();
     }
 
     if (window.matchMedia) {
