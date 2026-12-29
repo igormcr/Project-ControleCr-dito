@@ -1,15 +1,14 @@
-version: '3.8'
 services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: gastos_cartao
-      POSTGRES_USER: gastos
-      POSTGRES_PASSWORD: CVNAigPJKTEnx1k
+      POSTGRES_DB: ${POSTGRES_DB:-gastos_cartao}
+      POSTGRES_USER: ${POSTGRES_USER:-gastos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U gastos -d gastos_cartao"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gastos} -d ${POSTGRES_DB:-gastos_cartao}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -17,9 +16,9 @@ services:
     build: .
     env_file: .env
     environment:
-      DATABASE_URL: postgres://postgres:CVNAigPJKTEnx1k@db:5432/gastos_cartao
-      ALLOWED_HOSTS: localhost,127.0.0.1
-      USE_GUNICORN: "False"
+      DATABASE_URL: postgres://${POSTGRES_USER:-gastos}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-gastos_cartao}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      USE_GUNICORN: ${USE_GUNICORN:-False}
       PORT: "8000"
     ports:
       - "8000:8000"
