@@ -1,32 +1,50 @@
-# ProjetoCredito
+# Gastos Cartão — Controle de Crédito
 
-A simple project to manage credit card purchases.
+Aplicação web em **Django** para controlar gastos no cartão de crédito: cadastro de cartões, compras à vista e parceladas e visão mensal dos gastos.
 
-## Setup
-1. **Clone the repository**
+## Funcionalidades
+
+- Autenticação de usuários (login e registro)
+- Cadastro de cartões de crédito (bandeira, últimos 4 dígitos)
+- Registro de compras à vista e parceladas, com controle de parcelas
+- Painel mensal de gastos por cartão
+- Interface responsiva com suporte a PWA
+
+## Stack
+
+- **Backend:** Python 3, Django 5.2, django-environ
+- **Banco:** PostgreSQL 16 (Docker/produção) e SQLite (desenvolvimento e testes)
+- **Infra:** Docker, Docker Compose, Gunicorn, WhiteNoise, deploy no Fly.io
+- **Testes:** pytest + pytest-django
+
+## Como rodar com Docker
+
 ```bash
-git clone https://github.com/your-repo/ProjetoCredito.git
-cd ProjetoCredito
-``` 
-2. **Install dependencies**
+git clone https://github.com/igormcr/Project-ControleCr-dito.git
+cd Project-ControleCr-dito
+cp .env.example .env   # preencha SECRET_KEY, POSTGRES_PASSWORD e demais variáveis
+docker compose up --build
+```
+
+A aplicação fica disponível em `http://localhost:8000`.
+
+## Como rodar localmente
+
 ```bash
-pip install -r requirements-production.txt
-``` 
-3. **Set environment variables** (create a .env file)
-```bash
-echo "DATABASE_URL=postgres://postgres:CVNAigPJKTEnx1k@upg-summer-snowflake-634.flycast:5432" > .env
-echo "USE_GUNICORN=False" >> .env
-``` 
-4. **Run migrations**
-```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 python manage.py migrate
-``` 
-5. **Start the server**
-```bash
-python manage.py runserver 0.0.0.0:8000
-``` 
+python manage.py runserver
+```
 
-## Notes
-- The `DATABASE_URL` is set to a Managed Postgres instance created on Fly.io.
-- The application uses **gunicorn** for production deployments and **runserver** for development.
-- Always keep your `SECRET_KEY` and database credentials secure.
+## Testes
+
+```bash
+pytest
+```
+
+## Segurança
+
+- Todas as credenciais (banco, `SECRET_KEY`, `DATABASE_URL`) são lidas de variáveis de ambiente via arquivo `.env`, que não é versionado.
+- O `docker-compose.yml` exige `POSTGRES_PASSWORD` definido no `.env` e monta a `DATABASE_URL` do serviço web a partir das variáveis do banco.
